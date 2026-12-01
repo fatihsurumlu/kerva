@@ -55,9 +55,10 @@ export async function deleteSession() {
 }
 
 // Sayfalarda kullanmak için: giriş yapılmamışsa giriş sayfasına gönderir.
-export async function requireSession(roles?: Role[]): Promise<Session> {
+// nextPath verilirse girişten sonra o sayfaya geri dönülür.
+export async function requireSession(roles?: Role[], nextPath?: string): Promise<Session> {
   const session = await getSession();
-  if (!session) redirect("/giris");
+  if (!session) redirect(nextPath ? `/giris?next=${encodeURIComponent(nextPath)}` : "/giris");
   if (roles && !roles.includes(session.role)) redirect("/");
   return session;
 }

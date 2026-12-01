@@ -10,15 +10,18 @@ export default function AuthForm({
   action,
   fields,
   submitLabel,
+  next,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   fields: Field[];
   submitLabel: string;
+  next?: string; // girişten sonra dönülecek sayfa
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {fields.map((f) => (
         <div key={f.name} className="flex flex-col gap-1">
           <label htmlFor={f.name} className="text-sm font-semibold">{f.label}</label>

@@ -9,6 +9,9 @@ export default async function Header() {
     getSession(),
     db.category.findMany({ where: { parentId: null }, orderBy: { sortOrder: "asc" } }),
   ]);
+  const cartCount = session
+    ? ((await db.cartItem.aggregate({ where: { userId: session.userId }, _sum: { quantity: true } }))._sum.quantity ?? 0)
+    : 0;
 
   return (
     <header className="bg-white border-b border-line">
@@ -35,7 +38,9 @@ export default async function Header() {
         <nav className="ml-auto flex items-center gap-2">
           {session ? (
             <>
-              <span className="hidden sm:inline text-sm text-muted">Merhaba, {session.name.split(" ")[0]}</span>
+              <Link href="/siparislerim" className="h-11 px-4 inline-flex items-center rounded-xl border border-line text-sm font-semibold hover:bg-page">
+                Hesabım
+              </Link>
               <form action={logout}>
                 <button className="h-11 px-4 rounded-xl border border-line text-sm font-semibold hover:bg-page">
                   Çıkış
@@ -50,6 +55,11 @@ export default async function Header() {
           <Link href="/sepet" className="h-11 px-4 inline-flex items-center gap-2 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-dark">
             <CartIcon />
             Sepetim
+            {cartCount > 0 && (
+              <span className="min-w-6 h-6 px-1.5 rounded-full bg-white text-brand text-xs font-bold inline-flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
         </nav>
       </div>

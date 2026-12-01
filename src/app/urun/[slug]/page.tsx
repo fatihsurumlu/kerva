@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import ProductImage from "@/components/ProductImage";
+import AddToCartButton from "@/components/AddToCartButton";
 import { formatPrice, discountPercent } from "@/lib/format";
 import { visibleProduct } from "@/lib/catalog";
 
@@ -72,13 +73,7 @@ export default async function ProductPage({ params }: Props) {
             {product.stock > 0 ? (product.stock < 10 ? `Son ${product.stock} ürün!` : "Stokta var") : "Tükendi"}
           </p>
 
-          {/* Sepete ekleme Aşama 2'de bağlanacak */}
-          <button
-            disabled
-            className="h-14 rounded-2xl bg-brand text-white text-lg font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            Sepete Ekle (yakında)
-          </button>
+          <AddToCartButton productId={product.id} slug={product.slug} inStock={product.stock > 0} />
 
           <div className="border-t border-line pt-4">
             <h2 className="font-bold mb-2">Ürün açıklaması</h2>

@@ -7,7 +7,10 @@ import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Giriş Yap" };
 
-export default async function LoginPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+export default async function LoginPage({ searchParams }: Props) {
+  const { next } = await searchParams;
   if (await getSession()) redirect("/");
 
   return (
@@ -16,13 +19,17 @@ export default async function LoginPage() {
       <AuthForm
         action={login}
         submitLabel="Giriş Yap"
+        next={next}
         fields={[
           { name: "email", label: "E-posta", type: "email", autoComplete: "email" },
           { name: "password", label: "Şifre", type: "password", autoComplete: "current-password" },
         ]}
       />
       <p className="text-sm text-muted text-center">
-        Hesabın yok mu? <Link href="/kayit" className="font-semibold text-brand">Üye ol</Link>
+        Hesabın yok mu?{" "}
+        <Link href={next ? `/kayit?next=${encodeURIComponent(next)}` : "/kayit"} className="font-semibold text-brand">
+          Üye ol
+        </Link>
       </p>
     </div>
   );

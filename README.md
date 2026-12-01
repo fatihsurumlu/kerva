@@ -29,6 +29,17 @@
    ```
    Tarayıcıda http://localhost:3000 adresini aç.
 
+## Ödemeyi test etmek (iyzico sandbox)
+
+1. https://sandbox-merchant.iyzipay.com adresinden ücretsiz test hesabı aç.
+2. Panelde **Ayarlar > Firma Ayarları** bölümündeki API anahtarı ve güvenlik anahtarını `.env` dosyasına yaz.
+3. Sitede bir ürünü sepete ekle, adres gir ve ödemeye geç. iyzico'nun test sayfası açılır.
+4. Test kartı: **5528 7900 0000 0008**, son kullanma tarihi gelecekte herhangi bir tarih, CVC **123**.
+   3D Secure ekranında SMS kodu olarak **283126** yaz.
+5. Ödeme bitince "Siparişin alındı" sayfasına dönersin; sipariş "Siparişlerim" altında görünür.
+
+> Not: Ödeme dönüşü `APP_URL` adresine yapılır. Bilgisayarında `http://localhost:3000` ile çalışır.
+
 ## Örnek hesaplar (sadece geliştirme için)
 
 | Rol      | E-posta              | Şifre          |
@@ -56,6 +67,11 @@ src/
     urun/[slug]     Ürün detay (/urun/demo-kablosuz-kulaklik)
     ara/            Arama (/ara?q=kulaklik)
     giris/, kayit/  Giriş ve üyelik
+    sepet/          Sepet
+    odeme/          Adres seçimi ve ödemeye geçiş
+    siparislerim/   Sipariş listesi ve detay
+    hesabim/        Adreslerim
+    api/odeme/sonuc iyzico'nun ödeme sonrası döndüğü adres
     actions/        Sunucuda çalışan form işlemleri
   components/       Tekrar kullanılan parçalar (başlık, ürün kartı...)
   lib/              Yardımcılar (veritabanı, oturum, fiyat biçimi)
@@ -64,5 +80,5 @@ src/
 ## Yol haritası
 
 - [x] Aşama 1: İskelet, veritabanı, üyelik, ürün listeleme ve detay
-- [ ] Aşama 2: Sepet, adresler, sipariş ve iyzico ödeme
+- [x] Aşama 2: Sepet, adresler, sipariş ve iyzico ödeme
 - [ ] Aşama 3: Satıcı paneli ve yönetim paneli

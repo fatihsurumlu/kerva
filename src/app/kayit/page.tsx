@@ -7,7 +7,10 @@ import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Üye Ol" };
 
-export default async function RegisterPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+export default async function RegisterPage({ searchParams }: Props) {
+  const { next } = await searchParams;
   if (await getSession()) redirect("/");
 
   return (
@@ -16,6 +19,7 @@ export default async function RegisterPage() {
       <AuthForm
         action={register}
         submitLabel="Üye Ol"
+        next={next}
         fields={[
           { name: "name", label: "Ad Soyad", type: "text", autoComplete: "name" },
           { name: "email", label: "E-posta", type: "email", autoComplete: "email" },
@@ -26,7 +30,10 @@ export default async function RegisterPage() {
         Üye olarak <Link href="/kvkk" className="underline">KVKK Aydınlatma Metni</Link>&apos;ni okuduğunu kabul etmiş olursun.
       </p>
       <p className="text-sm text-muted text-center">
-        Zaten üye misin? <Link href="/giris" className="font-semibold text-brand">Giriş yap</Link>
+        Zaten üye misin?{" "}
+        <Link href={next ? `/giris?next=${encodeURIComponent(next)}` : "/giris"} className="font-semibold text-brand">
+          Giriş yap
+        </Link>
       </p>
     </div>
   );

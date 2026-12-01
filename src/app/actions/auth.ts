@@ -9,6 +9,11 @@ import { createSession, deleteSession } from "@/lib/auth";
 
 export type FormState = { error?: string } | undefined;
 
+// Girişten sonra kullanıcıyı geldiği sayfaya geri gönder. Sadece site içi adreslere izin ver.
+function safeNext(value: FormDataEntryValue | null): string {
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/";
+}
+
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Ad soyad en az 2 karakter olmalı"),
   email: z.string().trim().toLowerCase().email("Geçerli bir e-posta adresi gir"),
@@ -27,7 +32,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     data: { name, email, passwordHash: await bcrypt.hash(password, 10) },
   });
   await createSession({ userId: user.id, role: user.role, name: user.name });
-  redirect("/");
+  redirect(safeNext(formData.get("next")));
 }
 
 const loginSchema = z.object({
@@ -45,7 +50,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!user || !ok) return { error: "E-posta veya şifre hatalı" };
 
   await createSession({ userId: user.id, role: user.role, name: user.name });
-  redirect("/");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function logout() {

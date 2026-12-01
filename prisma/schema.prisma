@@ -71,6 +71,8 @@ model Store {
   commissionRate Decimal?    @db.Decimal(5, 2)
   taxNumber      String? // vergi / TC kimlik no
   iban           String?
+  // iyzico pazaryeri modunda satıcının alt üye işyeri anahtarı (Aşama 3'te doldurulacak)
+  iyzicoSubMerchantKey String?
   createdAt      DateTime    @default(now())
 
   owner      User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -152,6 +154,7 @@ model Order {
   totalAmount     Decimal     @db.Decimal(12, 2)
   shippingAddress Json // sipariş anındaki adresin kopyası
   paymentId       String? // ödeme sağlayıcısının işlem numarası
+  paymentToken    String?     @unique // iyzico ödeme formu anahtarı
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
