@@ -9,9 +9,17 @@ export default async function Header() {
     getSession(),
     db.category.findMany({ where: { parentId: null }, orderBy: { sortOrder: "asc" } }),
   ]);
-  const cartCount = session
-    ? ((await db.cartItem.aggregate({ where: { userId: session.userId }, _sum: { quantity: true } }))._sum.quantity ?? 0)
-    : 0;
+  // Giriş yapmış kullanıcı için: sepet adedi, mağazası var mı, yönetici mi?
+  // Yetkiyi çerezdeki role değil veritabanına bakarak belirliyoruz (rol sonradan değişmiş olabilir).
+  const [cartCount, hasStore, isAdmin] = session
+    ? await Promise.all([
+        db.cartItem
+          .aggregate({ where: { userId: session.userId }, _sum: { quantity: true } })
+          .then((r) => r._sum.quantity ?? 0),
+        db.store.count({ where: { ownerId: session.userId } }).then((n) => n > 0),
+        db.user.findUnique({ where: { id: session.userId }, select: { role: true } }).then((u) => u?.role === "ADMIN"),
+      ])
+    : ([0, false, false] as [number, boolean, boolean]);
 
   return (
     <header className="bg-white border-b border-line">
@@ -38,6 +46,16 @@ export default async function Header() {
         <nav className="ml-auto flex items-center gap-2">
           {session ? (
             <>
+              {isAdmin && (
+                <Link href="/yonetim" className="h-11 px-4 inline-flex items-center rounded-xl bg-ink text-white text-sm font-semibold">
+                  Yönetim
+                </Link>
+              )}
+              {hasStore && (
+                <Link href="/satici" className="h-11 px-4 inline-flex items-center rounded-xl border border-brand text-brand text-sm font-semibold hover:bg-brand-soft">
+                  Satıcı Paneli
+                </Link>
+              )}
               <Link href="/siparislerim" className="h-11 px-4 inline-flex items-center rounded-xl border border-line text-sm font-semibold hover:bg-page">
                 Hesabım
               </Link>

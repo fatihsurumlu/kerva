@@ -1,5 +1,10 @@
-// Geliştirme için örnek veriler: kategoriler, bir yönetici, bir demo satıcı ve demo ürünler.
+// Veritabanını ilk kez doldurur: kategoriler ve yönetici hesabı.
 // Çalıştırmak için: npm run db:seed
+//
+// Yönetici hesabı .env dosyasındaki ADMIN_EMAIL ve ADMIN_PASSWORD ile oluşturulur.
+// (Tanımlı değilse sadece geliştirme için admin@kerva.local / Admin12345! kullanılır.)
+//
+// Demo mağaza ve demo ürünler sadece şu komutla eklenir: npm run db:seed:demo
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { slugify } from "../src/lib/slug";
@@ -32,40 +37,46 @@ const demoProducts = [
   { cat: "Kitap", title: "Demo Roman Kitabı", brand: "DemoYayın", price: 99.9, stock: 150 },
 ];
 
-async function main() {
-  // Kategoriler
-  const categoryIds = new Map<string, string>();
+async function seedCategories() {
+  const ids = new Map<string, string>();
   for (const [i, top] of categoryTree.entries()) {
     const parent = await prisma.category.upsert({
       where: { slug: slugify(top.name) },
       update: {},
       create: { name: top.name, slug: slugify(top.name), sortOrder: i, commissionRate: top.commission },
     });
-    categoryIds.set(top.name, parent.id);
+    ids.set(top.name, parent.id);
     for (const [j, child] of top.children.entries()) {
       const c = await prisma.category.upsert({
         where: { slug: slugify(child) },
         update: {},
-        create: {
-          name: child,
-          slug: slugify(child),
-          sortOrder: j,
-          parentId: parent.id,
-          commissionRate: top.commission,
-        },
+        create: { name: child, slug: slugify(child), sortOrder: j, parentId: parent.id, commissionRate: top.commission },
       });
-      categoryIds.set(child, c.id);
+      ids.set(child, c.id);
     }
   }
+  return ids;
+}
 
-  // Yönetici ve demo satıcı (şifreleri ilk girişten sonra değiştir!)
-  const adminHash = await bcrypt.hash("Admin12345!", 10);
+async function seedAdmin() {
+  const email = (process.env.ADMIN_EMAIL ?? "admin@kerva.local").trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password) {
+    console.warn("UYARI: ADMIN_PASSWORD tanımlı değil, sadece geliştirme için varsayılan şifre kullanılıyor.");
+  }
+  const passwordHash = await bcrypt.hash(password ?? "Admin12345!", 10);
+
   await prisma.user.upsert({
-    where: { email: "admin@kerva.local" },
-    update: {},
-    create: { email: "admin@kerva.local", name: "Kerva Yönetici", passwordHash: adminHash, role: "ADMIN" },
+    where: { email },
+    // Şifre .env'de verildiyse, hesap zaten varsa da şifresi ve yönetici rolü güncellenir.
+    update: password ? { passwordHash, role: "ADMIN" } : {},
+    create: { email, name: "Kerva Yönetici", passwordHash, role: "ADMIN" },
   });
+  console.log(`Yönetici hesabı hazır: ${email}`);
+}
 
+async function seedDemo(categoryIds: Map<string, string>) {
   const sellerHash = await bcrypt.hash("Satici12345!", 10);
   const seller = await prisma.user.upsert({
     where: { email: "satici@kerva.local" },
@@ -104,8 +115,14 @@ async function main() {
       },
     });
   }
+  console.log("Demo mağaza ve ürünler eklendi (satici@kerva.local / Satici12345!).");
+}
 
-  console.log("Örnek veriler eklendi.");
+async function main() {
+  const categoryIds = await seedCategories();
+  await seedAdmin();
+  if (process.env.SEED_DEMO === "true") await seedDemo(categoryIds);
+  console.log("Tamamlandı.");
 }
 
 main()

@@ -69,6 +69,8 @@ model Store {
   status         StoreStatus @default(PENDING)
   // Mağazaya özel komisyon oranı (yüzde). Boşsa kategori oranı kullanılır.
   commissionRate Decimal?    @db.Decimal(5, 2)
+  phone          String?
+  rejectionReason String? // başvuru reddedildiyse yönetici gerekçesi
   taxNumber      String? // vergi / TC kimlik no
   iban           String?
   // iyzico pazaryeri modunda satıcının alt üye işyeri anahtarı (Aşama 3'te doldurulacak)

@@ -40,14 +40,31 @@
 
 > Not: Ödeme dönüşü `APP_URL` adresine yapılır. Bilgisayarında `http://localhost:3000` ile çalışır.
 
-## Örnek hesaplar (sadece geliştirme için)
+## Yönetici hesabı
 
-| Rol      | E-posta              | Şifre          |
-|----------|----------------------|----------------|
-| Yönetici | admin@kerva.local    | Admin12345!    |
-| Satıcı   | satici@kerva.local   | Satici12345!   |
+`.env` dosyasına `ADMIN_EMAIL` ve `ADMIN_PASSWORD` yaz, sonra `npm run db:seed` çalıştır. Bu hesapla giriş yapınca
+üst menüde **Yönetim** düğmesi görünür. Şifreyi değiştirmek için `.env`'deki değeri değiştirip komutu tekrar çalıştır.
 
-Canlıya çıkmadan önce bu hesapları silmeyi veya şifrelerini değiştirmeyi unutma.
+## Demo veriler
+
+- `npm run db:seed`: Sadece kategoriler ve yönetici hesabı (gerçek kullanım için)
+- `npm run db:seed:demo`: Ayrıca "Demo Mağaza" ve 12 demo ürün (satici@kerva.local / Satici12345!)
+- `npm run db:clean-demo`: Demo mağaza, ürünler ve demo hesapları siler (gerçek verilere dokunmaz)
+
+## Satıcı ve yönetici akışı
+
+1. Üye olan biri `/satici-ol` adresinden satıcı başvurusu yapar.
+2. Yönetici **Yönetim > Satıcılar** sayfasında başvuruyu onaylar veya reddeder.
+3. Onaylanan satıcı **Satıcı Paneli**nden ürün ekler. Ürünler yalnızca onaylı mağazalar için sitede görünür.
+4. Müşteri ödeme yapınca sipariş satıcının panelinde "Hazırlanacak" olarak görünür. Satıcı kargo firmasını ve takip
+   numarasını girer, müşteri bunu "Siparişlerim" sayfasından görür.
+5. Komisyon oranları **Yönetim > Komisyonlar** sayfasından, mağazaya özel oranlar **Satıcılar** sayfasından ayarlanır.
+
+## Yasal sayfalar
+
+KVKK, mesafeli satış, iade/iptal ve satıcı şartları sayfaları **taslaktır**. Şirket bilgilerini `src/lib/company.ts`
+dosyasına yaz, metinleri bir avukata onaylat, sonra aynı dosyada `legalReviewed` değerini `true` yap (taslak
+uyarısı kalkar).
 
 ## Faydalı komutlar
 
@@ -71,6 +88,10 @@ src/
     odeme/          Adres seçimi ve ödemeye geçiş
     siparislerim/   Sipariş listesi ve detay
     hesabim/        Adreslerim
+    satici-ol/      Satıcı başvurusu
+    satici/         Satıcı paneli (ürünler, siparişler, kazanç)
+    yonetim/        Yönetim paneli (satıcılar, siparişler, ürünler, komisyonlar)
+    hakkimizda/, iletisim/, sss/, iade-iptal/, kvkk/, mesafeli-satis/, satici-sartlari/   Bilgi ve yasal sayfalar
     api/odeme/sonuc iyzico'nun ödeme sonrası döndüğü adres
     actions/        Sunucuda çalışan form işlemleri
   components/       Tekrar kullanılan parçalar (başlık, ürün kartı...)
@@ -81,4 +102,6 @@ src/
 
 - [x] Aşama 1: İskelet, veritabanı, üyelik, ürün listeleme ve detay
 - [x] Aşama 2: Sepet, adresler, sipariş ve iyzico ödeme
-- [ ] Aşama 3: Satıcı paneli ve yönetim paneli
+- [x] Aşama 3: Satıcı paneli ve yönetim paneli, bilgi ve yasal sayfalar
+- [ ] Sıradakiler: görsel yükleme, e-posta bildirimleri, şifre sıfırlama, iade talebi akışı, kargo entegrasyonu,
+      iyzico pazaryeri modu (satıcılara otomatik ödeme), ürün yorumları

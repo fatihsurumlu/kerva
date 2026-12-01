@@ -1,5 +1,26 @@
 import Link from "next/link";
 
+const COLUMNS = [
+  {
+    title: "Kurumsal",
+    links: [
+      { href: "/hakkimizda", label: "Hakkımızda" },
+      { href: "/iletisim", label: "İletişim" },
+      { href: "/satici-ol", label: "Kerva'da Satış Yap" },
+      { href: "/satici-sartlari", label: "Satıcı Hizmet Şartları" },
+    ],
+  },
+  {
+    title: "Yardım",
+    links: [
+      { href: "/sss", label: "Sıkça Sorulan Sorular" },
+      { href: "/iade-iptal", label: "İade ve İptal Koşulları" },
+      { href: "/mesafeli-satis", label: "Mesafeli Satış Sözleşmesi" },
+      { href: "/kvkk", label: "KVKK Aydınlatma Metni" },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-line mt-12">
@@ -8,18 +29,18 @@ export default function Footer() {
           <p className="text-2xl font-extrabold text-brand">kerva</p>
           <p className="mt-2 text-muted">Ne lazımsa burada.</p>
         </div>
-        <div className="flex flex-col gap-2">
-          <p className="font-semibold">Kurumsal</p>
-          <Link href="/satici-ol" className="text-muted hover:text-ink">Kerva&apos;da Satış Yap</Link>
-          <Link href="/hakkimizda" className="text-muted hover:text-ink">Hakkımızda</Link>
-        </div>
-        <div className="flex flex-col gap-2">
-          <p className="font-semibold">Yardım</p>
-          <Link href="/kvkk" className="text-muted hover:text-ink">KVKK Aydınlatma Metni</Link>
-          <Link href="/mesafeli-satis" className="text-muted hover:text-ink">Mesafeli Satış Sözleşmesi</Link>
-        </div>
+        {COLUMNS.map((col) => (
+          <div key={col.title} className="flex flex-col gap-2">
+            <p className="font-semibold">{col.title}</p>
+            {col.links.map((l) => (
+              <Link key={l.href} href={l.href} className="text-muted hover:text-ink">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        ))}
       </div>
-      <p className="text-center text-xs text-muted pb-6">© {new Date().getFullYear()} Kerva</p>
+      <p className="text-center text-xs text-muted pb-6">© {new Date().getFullYear()} Kerva. Tüm hakları saklıdır.</p>
     </footer>
   );
 }
