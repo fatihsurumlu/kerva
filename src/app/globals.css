@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Marka renkleri tek yerden yönetilir. Logo ve renkler kesinleşince sadece burayı değiştirmek yeterli. */
+@theme {
+  --color-brand: #5b3df5;
+  --color-brand-dark: #4527d6;
+  --color-brand-soft: #efecff;
+  --color-ink: #17171c;
+  --color-muted: #5b5b66;
+  --color-line: #e6e4de;
+  --color-page: #f6f5f2;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
